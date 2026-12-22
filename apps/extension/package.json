@@ -1,0 +1,43 @@
+{
+  "name": "cursor-byok",
+  "displayName": "Modweft (Cursor BYOK)",
+  "description": "在编辑器中管理 Cursor 代理、模型、授权和调用记录。",
+  "version": "1.1.2",
+  "publisher": "cursor-byok",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "extensionKind": ["ui"],
+  "icon": "icon.png",
+  "main": "./dist/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "modweft", "title": "Modweft", "icon": "resources/activity-icon.svg" }
+      ]
+    },
+    "views": {
+      "modweft": [
+        { "type": "webview", "id": "modweft.sidebar", "name": "Modweft" }
+      ]
+    },
+    "commands": [
+      { "command": "modweft.openDashboard", "title": "打开 Modweft 控制台" },
+      { "command": "modweft.toggleCursorTakeover", "title": "切换 Cursor 代理接管", "category": "Modweft" },
+      { "command": "modweft.restartServer", "title": "重启本地服务", "category": "Modweft" },
+      { "command": "modweft.showLogs", "title": "查看服务日志", "category": "Modweft" }
+    ]
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "esbuild src/extension.ts --bundle --platform=node --target=node18 --external:vscode --format=cjs --outfile=dist/extension.js",
+    "package": "npx vsce package --no-dependencies --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/vscode": "1.85.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3",
+    "esbuild": "^0.27.7",
+    "@vscode/vsce": "^3.6.0"
+  }
+}

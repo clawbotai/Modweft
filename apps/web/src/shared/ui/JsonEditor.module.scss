@@ -1,0 +1,72 @@
+@use "../../styles/typography" as type;
+
+.root {
+  --json-editor-font-size: #{type.$font-size-2xs};
+
+  width: 100%;
+  height: 150px;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: 5px;
+
+  &:focus-within {
+    border-color: var(--vscode-focusBorder);
+  }
+}
+
+.detail {
+  height: 320px;
+}
+
+.toolbar {
+  position: absolute;
+  z-index: 5;
+  top: 5px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vscode-descriptionForeground);
+  background: var(--vscode-editorWidget-background);
+  border: 1px solid var(--vscode-editorWidget-border, var(--vscode-input-border));
+  border-radius: 5px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.formatButton {
+  padding: 2px 4px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  font-size: type.$font-size-xs;
+
+  &:hover {
+    color: var(--vscode-foreground);
+    background: var(--vscode-list-hoverBackground);
+  }
+}
+
+.editor,
+.viewer {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 12px 16px;
+  box-sizing: border-box;
+  overflow: auto;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--vscode-input-foreground);
+  font-family: var(--oa-code-font);
+  font-size: var(--json-editor-font-size);
+  line-height: 1.5;
+  tab-size: 2;
+  white-space: pre;
+}

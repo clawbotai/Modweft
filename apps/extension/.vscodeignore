@@ -1,0 +1,9 @@
+**/*
+!dist/**
+!web/**
+!bin/**
+!resources/**
+!icon.png
+!package.json
+!README.md
+!LICENSE

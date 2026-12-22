@@ -1,0 +1,19 @@
+.viewport {
+  min-height: 0;
+  min-width: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--vscode-scrollbarSlider-background, rgba(121, 121, 121, 0.4)) transparent;
+}
+
+.vertical {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.both {
+  overflow: auto;
+}
+
+.alwaysY {
+  overflow-y: scroll;
+}

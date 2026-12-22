@@ -1,0 +1,10 @@
+/target
+node_modules/
+apps/web/dist/
+apps/extension/dist/
+apps/extension/web/
+apps/extension/bin/
+apps/extension/*.vsix
+*.tsbuildinfo
+.DS_Store
+sop_*.md
