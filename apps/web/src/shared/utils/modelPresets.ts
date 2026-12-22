@@ -1,8 +1,10 @@
 import type { ModelType } from "../api";
 import deepseekIcon from "../assets/provider-icons/deepseek.svg";
+import hunyuanIcon from "../assets/provider-icons/hunyuan.svg";
 import huoshanIcon from "../assets/provider-icons/huoshan.png";
 import kimiIcon from "../assets/provider-icons/kimi.svg";
 import minimaxIcon from "../assets/provider-icons/minimax.svg";
+import qianfanIcon from "../assets/provider-icons/qianfan.svg";
 import zhipuIcon from "../assets/provider-icons/zhipu.svg";
 import { defaultCustomHeaders } from "./modelDefaults";
 
@@ -121,6 +123,39 @@ export const modelPresets: ModelPreset[] = [
     models: [
       entry("MiniMax-M3", "MiniMax M3", 1000000, 65536),
       entry("MiniMax-M2.7", "MiniMax M2.7", 205000, 32768),
+    ],
+  },
+  {
+    key: "qianfan-tokenplan",
+    name: "百度千帆 TokenPlan",
+    icon: qianfanIcon,
+    keyHint: "百度千帆 Token Plan 个人版专属 API Key（企业版将路径中的 personal 改为 team）",
+    endpoints: {
+      anthropic: anthropic("https://qianfan.baidubce.com/anthropic/tokenplan/personal"),
+      openai: openaiFullUrl("https://qianfan.baidubce.com/v2/tokenplan/personal/chat/completions"),
+    },
+    models: [
+      entry("qianfan-code-latest", "Qianfan Code Latest", 256000, 32768),
+      entry("ernie-5.5-flash-preview", "ERNIE 5.5 Flash Preview", 1000000, 65536),
+      entry("deepseek-v4-pro", "DeepSeek V4 Pro", 1000000, 65536),
+      entry("deepseek-v4-flash", "DeepSeek V4 Flash", 1000000, null),
+    ],
+  },
+  {
+    key: "hunyuan-tokenplan",
+    name: "腾讯混元 TokenPlan",
+    icon: hunyuanIcon,
+    keyHint: "腾讯云 TokenHub Token Plan 专属 API Key（sk-tp- 开头）",
+    endpoints: {
+      anthropic: anthropic("https://tokenhub.tencentmaas.com/plan/anthropic"),
+      openai: openaiFullUrl("https://tokenhub.tencentmaas.com/plan/v3/chat/completions"),
+    },
+    models: [
+      entry("auto", "Auto (TokenPlan 路由)", 256000, 32768),
+      entry("hy4", "Hunyuan 4", 256000, 32768),
+      entry("hy4-flash", "Hunyuan 4 Flash", 256000, 32768),
+      entry("deepseek-v4-pro", "DeepSeek V4 Pro", 1000000, 65536),
+      entry("glm-5.2", "GLM 5.2", 200000, 32768),
     ],
   },
 ];

@@ -8,13 +8,14 @@ export type DashboardRoute = typeof routes[number];
 
 function html(origin: string, route: string) {
   const nonce = randomBytes(18).toString("base64");
-  const url = origin + "/__call-details__/?host=vscode#";
+  const bust = randomBytes(6).toString("hex");
+  const url = origin + `/__call-details__/?host=vscode&v=${bust}#`;
   return `<!doctype html>
 <html lang="zh-CN"><head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src ${origin}; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';">
 <style>html,body,iframe{width:100%;height:100%;margin:0;padding:0;border:0;display:block;overflow:hidden}</style>
 </head><body>
-<iframe title="Modweft" src="${url}${route}"></iframe>
+<iframe title="Modweft" allow="clipboard-read; clipboard-write" src="${url}${route}"></iframe>
 <script nonce="${nonce}">
   const api = acquireVsCodeApi();
   const frame = document.querySelector("iframe");
@@ -95,7 +96,7 @@ export class WebviewHost implements vscode.Disposable {
     if (selected) await vscode.commands.executeCommand("workbench.action.reloadWindow");
   }
 
-  private async handle(request: HostRequest): Promise<HostInfo | void> {
+  private async handle(request: HostRequest): Promise<HostInfo | string | void> {
     switch (request.method) {
       case "getHostInfo":
         return {
@@ -104,6 +105,8 @@ export class WebviewHost implements vscode.Disposable {
         };
       case "copyText":
         return vscode.env.clipboard.writeText(request.args[0]);
+      case "readText":
+        return vscode.env.clipboard.readText();
       case "openTerminalWithCommand": {
         const [command] = request.args;
         if (!command || /[\x00-\x1f\x7f]/.test(command) || command !== (await this.server.status()).ca_install_command) {
