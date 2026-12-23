@@ -161,7 +161,22 @@ pub fn decode(request: &ai::BidiAppendRequest) -> Result<DecodedAppend> {
         .filter(|id| !id.is_empty())
         .ok_or_else(|| Error::Protocol("BidiAppend request_id is required".into()))?;
     let message = match (request.data.is_empty(), request.data_binary.is_empty()) {
-        (true, false) => agent::AgentClientMessage::decode(request.data_binary.as_slice())?,
+        (true, false) => match agent::AgentClientMessage::decode(request.data_binary.as_slice()) {
+            Ok(message) => message,
+            Err(error) => {
+                let head_len = request.data_binary.len().min(64);
+                let head_hex = hex::encode(&request.data_binary[..head_len]);
+                tracing::warn!(
+                    request_id,
+                    append_seqno = request.append_seqno,
+                    data_binary_len = request.data_binary.len(),
+                    head_hex,
+                    %error,
+                    "failed to decode BidiAppend data_binary"
+                );
+                return Err(error.into());
+            }
+        },
         (false, true) => {
             let payload = hex::decode(&request.data)
                 .map_err(|error| Error::Protocol(format!("invalid BidiAppend hex: {error}")))?;
