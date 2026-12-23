@@ -6,12 +6,12 @@
     <title>Modweft: Cursor BYOK 桌面插件与原生 Rust 本地代理</title>
     <meta
       name="description"
-      content="在 Cursor 和 VS Code 中管理自定义模型、内置授权通道、本地 CA 代理与调用记录。基于 Rust 本地服务与编辑器控制台。"
+      content="在 Cursor 和 VS Code 中编排自定义模型、内置授权通道、本地 CA 代理与 SQLite 调用记录。基于原生 Rust 服务与编辑器控制台。"
     />
     <meta property="og:title" content="Modweft: Cursor BYOK 桌面插件" />
     <meta
       property="og:description"
-      content="原生 Rust 代理与编辑器控制台，内置 7 大兼容预设与 5 大授权通道，多窗口共享同一份本地服务与 SQLite 记录。"
+      content="原生 Rust 本地代理与编辑器控制台，内置 7 大兼容预设与 5 大授权通道，多窗口共享同一份本地服务与 SQLite 记录。"
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://clawbotai.github.io/Modweft/" />
@@ -20,194 +20,239 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <header class="site-header" id="site-header">
-      <div class="header-inner">
+      <div class="shell header-inner">
         <a class="brand" href="#top" aria-label="Modweft 首页">
-          <img src="./assets/icon.png" alt="Modweft Logo" width="28" height="28" />
+          <img src="./assets/icon.png" alt="" width="26" height="26" />
           <span>Modweft</span>
         </a>
-        <nav class="nav-links" aria-label="主导航">
-          <a href="#capabilities">核心能力</a>
-          <a href="#providers">兼容矩阵</a>
-          <a href="#architecture">运行架构</a>
-          <a href="#install">安装构建</a>
-          <a href="https://github.com/clawbotai/Modweft" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <nav class="nav" aria-label="主导航">
+          <a href="#pipeline">路由</a>
+          <a href="#matrix">渠道</a>
+          <a href="#architecture">架构</a>
+          <a href="#install">安装</a>
+          <a class="nav-cta" href="https://github.com/clawbotai/Modweft" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         </nav>
       </div>
     </header>
 
     <main id="top">
-      <section class="hero" aria-label="项目简介">
-        <div class="hero-glow" aria-hidden="true"></div>
-        <div class="hero-inner">
-          <h1 class="hero-title">在 Cursor 中自由编排你的模型</h1>
-          <p class="hero-subtitle">
-            原生 Rust 本地代理与编辑器控制台，一键接入 7 大兼容预设与 5 大内置授权通道。
-          </p>
-          <div class="hero-action">
-            <a
-              class="btn-primary"
-              href="https://github.com/clawbotai/Modweft"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              前往 GitHub 获取源码
-            </a>
+      <!-- Chapter 1: Light Paper — Stacked Poster + Live Product Artifact -->
+      <section class="chapter chapter-paper hero" id="hero">
+        <div class="shell">
+          <div class="hero-top">
+            <h1 class="hero-title">在 Cursor 里，<br />自由编排你的模型</h1>
+            <div class="hero-meta">
+              <p class="hero-lead">
+                原生 Rust 本地代理与编辑器控制台，多窗口共享租约，直连 7 大兼容预设与 5 大内置授权通道。
+              </p>
+              <a
+                class="btn-solid"
+                href="https://github.com/clawbotai/Modweft"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                前往 GitHub 获取源码
+              </a>
+            </div>
           </div>
 
-          <div class="stage" aria-label="Modweft 控制台交互预览">
-            <div class="stage-bar">
-              <div class="stage-identity">
+          <!-- Live Interactive Product Artifact (Scroll-driven scrub target) -->
+          <div class="workbench" id="workbench" aria-label="Modweft 实时路由编排台">
+            <div class="workbench-top">
+              <div class="wb-brand">
                 <img src="./assets/activity-icon.svg" alt="" width="16" height="16" />
-                <span>Modweft 控制台</span>
+                <span>Modweft 路由工作台</span>
               </div>
-              <div class="segmented" role="tablist" aria-label="预览视图切换">
-                <button type="button" role="tab" aria-selected="true" data-stage-tab="presets">模型预设</button>
-                <button type="button" role="tab" aria-selected="false" data-stage-tab="plugins">内置授权</button>
-                <button type="button" role="tab" aria-selected="false" data-stage-tab="flow">代理拓扑</button>
-                <button type="button" role="tab" aria-selected="false" data-stage-tab="calls">调用观测</button>
+              <div class="wb-mode-group" role="tablist" aria-label="协议模式切换">
+                <button type="button" role="tab" aria-selected="true" data-wb-mode="presets">兼容预设 (7)</button>
+                <button type="button" role="tab" aria-selected="false" data-wb-mode="plugins">内置授权 (5)</button>
               </div>
             </div>
-            <div class="stage-body" id="stage-body" aria-live="polite"></div>
+
+            <div class="wb-grid">
+              <div class="wb-list" id="wb-list" role="tablist" aria-label="选择目标渠道"></div>
+
+              <div class="wb-stage" id="wb-stage" aria-live="polite">
+                <div class="pipe-rail">
+                  <div class="pipe-node">
+                    <span class="pipe-role">编辑器输入</span>
+                    <strong class="pipe-name">Cursor / VS Code</strong>
+                    <code class="pipe-path">apps/extension</code>
+                  </div>
+                  <div class="pipe-line" aria-hidden="true"></div>
+                  <div class="pipe-node pipe-node-accent">
+                    <span class="pipe-role">本地代理与租约</span>
+                    <strong class="pipe-name">cursor-server</strong>
+                    <code class="pipe-path">/__call-details__/api</code>
+                  </div>
+                  <div class="pipe-line" aria-hidden="true"></div>
+                  <div class="pipe-node" id="wb-target-node">
+                    <span class="pipe-role" id="wb-target-role">目标渠道</span>
+                    <strong class="pipe-name" id="wb-target-name">智谱 GLM</strong>
+                    <code class="pipe-path" id="wb-target-protocol">Anthropic / OpenAI</code>
+                  </div>
+                </div>
+
+                <div class="wb-inspect">
+                  <div class="wb-kv">
+                    <span class="wb-k">请求端点</span>
+                    <code class="wb-v" id="wb-endpoint">https://open.bigmodel.cn/api/anthropic</code>
+                  </div>
+                  <div class="wb-kv">
+                    <span class="wb-k">预设模型</span>
+                    <code class="wb-v" id="wb-models">glm-5.3, glm-5.2, glm-4.7</code>
+                  </div>
+                  <div class="wb-kv">
+                    <span class="wb-k">接入说明</span>
+                    <span class="wb-v wb-note" id="wb-note">支持 GLM Coding Plan 专属 API Key 接入</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="section" id="capabilities">
-        <div class="container">
-          <h2 class="section-title">面向真实开发环境的工程设计</h2>
-          <p class="section-lead">
-            把模型路由、根证书信任、多窗口共享与调用排障收拢进编辑器内的一个轻量入口。
-          </p>
+      <!-- Chapter 2: Hard-edge Dark — Engineering Design Slices -->
+      <section class="chapter chapter-ink" id="pipeline">
+        <div class="shell">
+          <div class="chapter-head reveal-head">
+            <h2>把代理、证书与观测<br />压进一个轻量入口</h2>
+            <p>不为多模型接入牺牲编辑器稳定性。每个窗口共用同一进程，每次调用都能回到独立标签页复盘。</p>
+          </div>
 
-          <div class="capability-grid">
-            <article class="capability-item">
-              <h3>多窗口共享同一本地服务</h3>
-              <p>
-                窗口启动时自动登记租约并检查健康状态，存活则直接复用进程，失效则自动拉起插件模式服务；最后一个窗口关闭后停止服务并清理代理。
-              </p>
-              <span class="meta-line">apps/extension/src/serverManager.ts</span>
+          <div class="slice-list">
+            <article class="slice-row reveal-row">
+              <div class="slice-title">多窗口租约共享</div>
+              <div class="slice-body">
+                窗口启动时登记租约并探测健康端点，存活则直接复用服务进程；最后一个窗口关闭后停止服务并清理代理设置。
+              </div>
+              <code class="slice-ref">serverManager.ts</code>
             </article>
-            <article class="capability-item">
-              <h3>原生 Rust 零 IPC 流式推理</h3>
-              <p>
-                五个内置授权通道直接编译进 Rust 后端并复用统一的 provider 适配器，免去额外脚本运行时与跨进程转发开销。
-              </p>
-              <span class="meta-line">server/src/plugin/registry.rs</span>
+            <article class="slice-row reveal-row">
+              <div class="slice-title">原生 Rust 零 IPC 推理</div>
+              <div class="slice-body">
+                Codex、Grok、WorkBuddy、DuMate 与 Qoder 五个内置授权通道直接编译进 Rust 服务，复用统一 provider 适配器，免去外部脚本转发。
+              </div>
+              <code class="slice-ref">plugin/registry.rs</code>
             </article>
-            <article class="capability-item">
-              <h3>可审计的 CA 与代理接管</h3>
-              <p>
-                初始化本地根证书后将信任命令预填进终端，由开发者核对并手动回车确认。关闭接管自动清理代理设置，保留已信任的根证书。
-              </p>
-              <span class="meta-line">server/src/local_app/ca/</span>
+            <article class="slice-row reveal-row">
+              <div class="slice-title">可审计的 CA 与代理</div>
+              <div class="slice-body">
+                初始化本地根证书后将信任命令预填进终端，由你核对并手动回车确认。关闭接管时清理代理项，保留已信任的根证书。
+              </div>
+              <code class="slice-ref">local_app/ca/</code>
             </article>
-            <article class="capability-item">
-              <h3>独立标签页追踪每次调用</h3>
-              <p>
-                本地 SQLite 持久记录调用历史、耗时、模型与异常上下文；在控制台点击任意调用编号即可于独立编辑器标签页查看完整详情。
-              </p>
-              <span class="meta-line">server/src/store/llm_calls.rs</span>
+            <article class="slice-row reveal-row">
+              <div class="slice-title">SQLite 调用详情</div>
+              <div class="slice-body">
+                持久记录请求参数、耗时与异常上下文；在控制台点击任意调用编号，即在独立编辑器标签页中完整展开排障。
+              </div>
+              <code class="slice-ref">store/llm_calls.rs</code>
             </article>
           </div>
         </div>
       </section>
 
-      <section class="section section-tinted" id="providers">
-        <div class="container">
-          <div class="section-head-row">
+      <!-- Chapter 3: Clean White — Full Compatibility Matrix -->
+      <section class="chapter chapter-white" id="matrix">
+        <div class="shell">
+          <div class="chapter-head-split reveal-head">
             <div>
-              <h2 class="section-title">开箱即用的兼容矩阵</h2>
-              <p class="section-lead">
-                同时支持 Anthropic 与 OpenAI 兼容协议预设，以及 5 个内置原生授权通道。
-              </p>
+              <h2>支持 7 大兼容预设与 5 大内置授权</h2>
+              <p>所有预设与授权通道均直接来自当前仓库配置，<br />按需切换查看端点协议与代表模型。</p>
             </div>
-            <div class="segmented" role="tablist" aria-label="渠道分类切换">
+            <div class="tab-strip" role="tablist" aria-label="渠道分类切换">
               <button type="button" role="tab" aria-selected="true" data-matrix-tab="presets">API 兼容预设 (7)</button>
               <button type="button" role="tab" aria-selected="false" data-matrix-tab="plugins">内置授权通道 (5)</button>
             </div>
           </div>
 
-          <div class="matrix-surface" id="matrix-surface" aria-live="polite"></div>
+          <div class="matrix-rows" id="matrix-rows" aria-live="polite"></div>
         </div>
       </section>
 
-      <section class="section" id="architecture">
-        <div class="container">
-          <h2 class="section-title">清晰分层的主执行路径</h2>
-          <p class="section-lead">
-            扩展宿主、静态控制台与 Rust 服务各自边界明确，所有数据与租约统一存储在用户主目录下的 <code>~/.cursor-byok-v3/</code>。
-          </p>
+      <!-- Chapter 4: Cool Gray Surface — Architecture & Main Execution Path -->
+      <section class="chapter chapter-stone" id="architecture">
+        <div class="shell">
+          <div class="chapter-head reveal-head">
+            <h2>三层边界清晰的主执行路径</h2>
+            <p>状态、SQLite 记录、证书与窗口租约统一落在用户主目录下的 <code>~/.cursor-byok-v3/</code>。</p>
+          </div>
 
-          <div class="arch-layout">
-            <div class="arch-flow" role="tablist" aria-label="架构层级选择">
-              <button type="button" role="tab" aria-selected="true" class="arch-node" data-arch-tab="extension">
-                <span class="arch-path">apps/extension/</span>
-                <span class="arch-desc">插件宿主：注册命令、管理侧边栏/状态栏与进程租约</span>
+          <div class="arch-grid">
+            <div class="arch-rail" role="tablist" aria-label="查看架构层">
+              <button type="button" role="tab" aria-selected="true" class="arch-btn" data-arch-tab="extension">
+                <code>apps/extension/</code>
+                <span>插件宿主：命令、侧边栏、状态栏与进程租约</span>
               </button>
-              <div class="arch-arrow" aria-hidden="true">↓</div>
-              <button type="button" role="tab" aria-selected="false" class="arch-node" data-arch-tab="web">
-                <span class="arch-path">apps/web/</span>
-                <span class="arch-desc">React 控制台：模型预设、授权流程、调用详情与设置</span>
+              <button type="button" role="tab" aria-selected="false" class="arch-btn" data-arch-tab="web">
+                <code>apps/web/</code>
+                <span>React 控制台：模型预设、授权、调用详情与设置</span>
               </button>
-              <div class="arch-arrow" aria-hidden="true">↓</div>
-              <button type="button" role="tab" aria-selected="false" class="arch-node" data-arch-tab="server">
-                <span class="arch-path">server/</span>
-                <span class="arch-desc">Rust 服务：控制接口、CA、代理路由、SQLite 与内置授权</span>
+              <button type="button" role="tab" aria-selected="false" class="arch-btn" data-arch-tab="server">
+                <code>server/</code>
+                <span>Rust 服务：控制接口、CA、代理、SQLite 与内置插件</span>
               </button>
             </div>
-            <div class="arch-detail" id="arch-detail" aria-live="polite"></div>
+            <div class="arch-panel" id="arch-panel" aria-live="polite"></div>
           </div>
 
-          <div class="flow-strip" aria-label="生命周期数据流">
-            <code>窗口启动 → 登记租约 → 健康检查 /__call-details__/healthz → 拉起或复用 cursor-server → 同源 iframe 通信 → 最后窗口退出并清理代理</code>
+          <div class="lifecycle-band reveal-row">
+            <span>窗口启动</span>
+            <span class="sep" aria-hidden="true">→</span>
+            <span>登记租约</span>
+            <span class="sep" aria-hidden="true">→</span>
+            <span>健康检查 <code>healthz</code></span>
+            <span class="sep" aria-hidden="true">→</span>
+            <span>复用或拉起 <code>cursor-server</code></span>
+            <span class="sep" aria-hidden="true">→</span>
+            <span>同源 iframe 交互</span>
+            <span class="sep" aria-hidden="true">→</span>
+            <span>最后窗口退出清理代理</span>
           </div>
         </div>
       </section>
 
-      <section class="section section-tinted" id="install">
-        <div class="container">
-          <h2 class="section-title">三步完成构建与启用</h2>
-          <p class="section-lead">
-            依赖 Node.js 22.13+、npm、稳定版 Rust 与系统编译工具；Windows 请在支持 Make 与 POSIX 工具的终端中运行。
-          </p>
+      <!-- Chapter 5: Crisp White — Build & Install -->
+      <section class="chapter chapter-white" id="install">
+        <div class="shell">
+          <div class="chapter-head reveal-head">
+            <h2>三步完成构建、信任与接管</h2>
+            <p>依赖 Node.js 22.13+、npm、稳定版 Rust 与系统编译工具；Windows 请在支持 Make 与 POSIX 工具的终端中执行。</p>
+          </div>
 
-          <div class="steps-grid">
-            <article class="step-item">
-              <span class="step-index">1</span>
+          <div class="step-band">
+            <article class="step-col reveal-step">
+              <span class="step-num">1</span>
               <h3>打包并安装 VSIX</h3>
-              <p>
-                按当前操作系统与 CPU 架构构建 <code>cursor-byok-1.1.2.vsix</code>，在 Cursor 或 VS Code 扩展面板选择「Install from VSIX...」。
-              </p>
+              <p>按当前系统与 CPU 架构构建 <code>cursor-byok-1.1.2.vsix</code>，在扩展面板选择「Install from VSIX...」。</p>
             </article>
-            <article class="step-item">
-              <span class="step-index">2</span>
-              <h3>初始化并信任本地 CA</h3>
-              <p>
-                打开活动栏 Modweft 进入模型配置，初始化根证书，核对预填终端命令后手动按回车完成系统信任。
-              </p>
+            <article class="step-col reveal-step">
+              <span class="step-num">2</span>
+              <h3>初始化并信任 CA</h3>
+              <p>在活动栏打开 Modweft → 模型配置，初始化根证书，核对预填终端命令后手动按回车信任。</p>
             </article>
-            <article class="step-item">
-              <span class="step-index">3</span>
+            <article class="step-col reveal-step">
+              <span class="step-num">3</span>
               <h3>配置模型并开启接管</h3>
-              <p>
-                选择预设填入 API Key 或完成内置通道授权，测试连通性后开启接管并重载窗口。首次接管建议完全重启 Cursor。
-              </p>
+              <p>添加预设 API Key 或完成授权，测试连通性后开启接管并重载窗口，首次接管建议完全重启 Cursor。</p>
             </article>
           </div>
 
-          <div class="command-block">
-            <div class="command-head">
+          <div class="code-sheet reveal-row">
+            <div class="code-sheet-top">
               <span>从源码检查与打包</span>
-              <button type="button" class="copy-btn" data-copy-target="build-commands">复制命令</button>
+              <button type="button" class="copy-action" data-copy-target="build-cmd">复制命令</button>
             </div>
-            <pre id="build-commands"><code>git clone https://github.com/clawbotai/Modweft.git
+            <pre id="build-cmd"><code>git clone https://github.com/clawbotai/Modweft.git
 cd Modweft
 npm ci --prefix apps/web
 npm install --prefix apps/extension
@@ -217,49 +262,45 @@ make package-vsix</code></pre>
         </div>
       </section>
 
-      <section class="section" id="safety">
-        <div class="container">
-          <div class="safety-grid">
-            <div>
-              <h2 class="section-title">透明的本地数据与安全边界</h2>
-              <p class="section-lead">
-                接管过程会修改 Cursor 用户代理设置（在 VS Code 中操作时管理目标同样为 Cursor），建议启用前备份已有代理配置。
-              </p>
+      <!-- Chapter 6: Dark Closing CTA + Safety & Acknowledgements -->
+      <section class="chapter chapter-ink closing" id="safety">
+        <div class="shell">
+          <div class="closing-grid">
+            <div class="closing-cta reveal-head">
+              <h2>把模型选择权交回编辑器</h2>
+              <p>MIT 协议开源。接管会改写 Cursor 用户代理配置（在 VS Code 中管理目标同样为 Cursor），建议启用前备份已有设置。</p>
+              <a
+                class="btn-accent"
+                href="https://github.com/clawbotai/Modweft"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                访问 clawbotai/Modweft
+              </a>
             </div>
-            <ul class="safety-list">
-              <li>所有状态、SQLite 记录、证书与窗口租约集中存放在 <code>~/.cursor-byok-v3/</code>。</li>
-              <li>停用接管时自动清理代理配置项，默认保留已信任的根证书以避免重复系统授权。</li>
-              <li>避免与旧版独立桌面程序同时运行，以免端口、租约与代理写入冲突。</li>
-              <li>以 MIT 协议开源，欢迎在 GitHub 提交 Issue 或参与改进。</li>
+            <ul class="safety-rows reveal-row">
+              <li>所有数据、证书与窗口租约集中存放在 <code>~/.cursor-byok-v3/</code>。</li>
+              <li>停用接管自动清理代理配置项，默认保留已信任的根证书。</li>
+              <li>请避免与旧版独立桌面程序同时运行，以免租约与代理冲突。</li>
+              <li>
+                致谢开源项目
+                <a class="inline-link" href="https://github.com/leookun/cursor-byok" target="_blank" rel="noopener noreferrer">leookun/cursor-byok</a>
+                提供的基础与启发。
+              </li>
             </ul>
           </div>
-        </div>
-      </section>
-
-      <section class="section closing">
-        <div class="container closing-inner">
-          <h2 class="closing-title">把模型选择权交回编辑器</h2>
-          <p class="section-lead">查看完整源码、提交反馈，或从仓库克隆开始构建你的本地代理。</p>
-          <a
-            class="btn-primary"
-            href="https://github.com/clawbotai/Modweft"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            访问 clawbotai/Modweft
-          </a>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <div class="container footer-inner">
-        <div class="footer-brand">
-          <img src="./assets/icon.png" alt="Modweft" width="20" height="20" />
-          <span>Modweft</span>
-          <span class="footer-muted">MIT License · v1.1.2</span>
+      <div class="shell footer-inner">
+        <div class="footer-left">
+          <img src="./assets/icon.png" alt="" width="20" height="20" />
+          <strong>Modweft</strong>
+          <span>MIT License · v1.1.2</span>
         </div>
-        <div class="footer-links">
+        <div class="footer-right">
           <a href="https://github.com/clawbotai/Modweft" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
           <a href="https://github.com/clawbotai/Modweft/blob/main/README.md" target="_blank" rel="noopener noreferrer">中文文档</a>
           <a href="https://github.com/clawbotai/Modweft/blob/main/README.en.md" target="_blank" rel="noopener noreferrer">English README</a>
@@ -268,6 +309,8 @@ make package-vsix</code></pre>
       </div>
     </footer>
 
-    <script src="./app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+    <script src="./app.js" defer></script>
   </body>
 </html>
