@@ -47,6 +47,11 @@ fn router_with_proxy(
     Router::new()
         .route("/__call-details__/healthz", get(health))
         .route("/agent.v1.AgentService/RunSSE", post(run_sse_handler))
+        .route("/agent/v1/run", axum::routing::get(reject_websocket))
+        .route(
+            "/ws-reachability-probe",
+            axum::routing::get(reject_websocket),
+        )
         .route("/aiserver.v1.BidiService/BidiAppend", post(bidi_handler))
         .route(
             "/aiserver.v1.AiService/AvailableDocs",
@@ -168,6 +173,17 @@ fn router_with_proxy(
 
 async fn health() -> axum::Json<serde_json::Value> {
     axum::Json(serde_json::json!({"pid": std::process::id()}))
+}
+
+/// Rejects Cursor 3.35+'s WebSocket transport (`/agent/v1/run` and
+/// `/ws-reachability-probe`) locally so Cursor falls back to HTTP
+/// `RunSSE` + `BidiAppend`, which Modweft already handles end-to-end.
+async fn reject_websocket(request: Request<Body>) -> StatusCode {
+    tracing::info!(
+        path = request.uri().path(),
+        "rejected Cursor WebSocket endpoint locally to force RunSSE fallback"
+    );
+    StatusCode::SERVICE_UNAVAILABLE
 }
 
 /// `NetworkService/IsConnected` probe. Cursor's always-local extension checks

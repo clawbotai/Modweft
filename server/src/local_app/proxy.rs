@@ -119,7 +119,10 @@ impl HttpHandler for CursorRelay {
             if let Ok(uri) = format!("http://{}{}", self.backend, path).parse::<Uri>() {
                 *request.uri_mut() = uri;
             }
-        } else if is_cursor_host(host) && !path.starts_with("/tev1/") {
+        } else if is_cursor_host(host)
+            && *request.method() != hudsucker::hyper::Method::CONNECT
+            && !path.starts_with("/tev1/")
+        {
             tracing::info!(
                 method = %request.method(),
                 host,
@@ -159,6 +162,8 @@ fn is_local_path(path: &str) -> bool {
     matches!(
         path,
         "/agent.v1.AgentService/RunSSE"
+            | "/agent/v1/run"
+            | "/ws-reachability-probe"
             | "/aiserver.v1.BidiService/BidiAppend"
             | "/aiserver.v1.AiService/AvailableDocs"
             | "/aiserver.v1.DashboardService/GetEffectiveUserPlugins"
@@ -210,6 +215,8 @@ mod tests {
             "/aiserver.v1.DashboardService/GetUserPrivacyMode",
             "/aiserver.v1.AuthService/GetUserMeta",
             "/agent.v1.AgentService/UpdateConversationMetadata",
+            "/agent/v1/run",
+            "/ws-reachability-probe",
             "/auth/full_stripe_profile",
             "/auth/stripe_profile",
         ] {
