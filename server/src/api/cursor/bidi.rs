@@ -160,22 +160,28 @@ pub fn decode(request: &ai::BidiAppendRequest) -> Result<DecodedAppend> {
         .map(|id| id.request_id.as_str())
         .filter(|id| !id.is_empty())
         .ok_or_else(|| Error::Protocol("BidiAppend request_id is required".into()))?;
-    if !request.data_binary.is_empty() {
-        return Err(Error::Protocol(
-            "BidiAppend data_binary is not part of the captured protocol".into(),
-        ));
-    }
-    if request.data.is_empty() {
-        return Err(Error::Protocol(
-            "BidiAppend contains no AgentClientMessage".into(),
-        ));
-    }
-    let payload = hex::decode(&request.data)
-        .map_err(|error| Error::Protocol(format!("invalid BidiAppend hex: {error}")))?;
+    let message = match (request.data.is_empty(), request.data_binary.is_empty()) {
+        (true, false) => agent::AgentClientMessage::decode(request.data_binary.as_slice())?,
+        (false, true) => {
+            let payload = hex::decode(&request.data)
+                .map_err(|error| Error::Protocol(format!("invalid BidiAppend hex: {error}")))?;
+            agent::AgentClientMessage::decode(payload.as_slice())?
+        }
+        (true, true) => {
+            return Err(Error::Protocol(
+                "BidiAppend contains no AgentClientMessage".into(),
+            ));
+        }
+        (false, false) => {
+            return Err(Error::Protocol(
+                "BidiAppend must not provide both data and data_binary".into(),
+            ));
+        }
+    };
     Ok(DecodedAppend {
         request_id: request_id.into(),
         seqno: request.append_seqno,
-        message: agent::AgentClientMessage::decode(payload.as_slice())?,
+        message,
     })
 }
 
@@ -208,4 +214,60 @@ pub async fn append(
         })
         .await?;
     Ok(ai::BidiAppendResponse {})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn heartbeat_bytes() -> Vec<u8> {
+        let message = agent::AgentClientMessage {
+            message: Some(agent::agent_client_message::Message::ClientHeartbeat(
+                agent::ClientHeartbeat {},
+            )),
+        };
+        message.encode_to_vec()
+    }
+
+    #[test]
+    fn decode_accepts_hex_data_and_data_binary() {
+        let bytes = heartbeat_bytes();
+
+        let from_hex = decode(&ai::BidiAppendRequest {
+            data: hex::encode(&bytes),
+            data_binary: Vec::new(),
+            request_id: Some(ai::BidiRequestId {
+                request_id: "req-hex".into(),
+            }),
+            append_seqno: 1,
+        })
+        .expect("hex BidiAppend should decode");
+        assert_eq!(from_hex.request_id, "req-hex");
+        assert_eq!(from_hex.seqno, 1);
+
+        let from_binary = decode(&ai::BidiAppendRequest {
+            data: String::new(),
+            data_binary: bytes.clone(),
+            request_id: Some(ai::BidiRequestId {
+                request_id: "req-bin".into(),
+            }),
+            append_seqno: 2,
+        })
+        .expect("data_binary BidiAppend should decode");
+        assert_eq!(from_binary.request_id, "req-bin");
+        assert_eq!(from_binary.seqno, 2);
+
+        let both = decode(&ai::BidiAppendRequest {
+            data: hex::encode(&bytes),
+            data_binary: bytes,
+            request_id: Some(ai::BidiRequestId {
+                request_id: "req-both".into(),
+            }),
+            append_seqno: 3,
+        });
+        assert!(
+            both.is_err(),
+            "setting both data and data_binary should fail"
+        );
+    }
 }
