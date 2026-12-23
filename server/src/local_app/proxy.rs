@@ -123,7 +123,7 @@ impl HttpHandler for CursorRelay {
             && *request.method() != hudsucker::hyper::Method::CONNECT
             && !path.starts_with("/tev1/")
         {
-            tracing::info!(
+            tracing::debug!(
                 method = %request.method(),
                 host,
                 path,

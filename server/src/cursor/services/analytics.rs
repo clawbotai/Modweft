@@ -14,7 +14,9 @@ use crate::{api::cursor::proxy, Error, Result};
 
 pub const BOOTSTRAP_STATSIG_PATH: &str = "/aiserver.v1.AnalyticsService/BootstrapStatsig";
 const AGENT_RETRIES_GATE: &str = "nal_agent_retries";
+const AGENT_WEBSOCKET_GATE: &str = "nal_websocket_client";
 const LOCAL_RULE: &str = "local_enabled";
+const LOCAL_DISABLED_RULE: &str = "local_disabled";
 
 #[derive(Clone, PartialEq, Message)]
 struct BootstrapStatsigResponse {
@@ -84,7 +86,8 @@ fn local_response() -> Result<Response<Body>> {
 }
 
 fn enable_agent_retries(config: &mut Value) -> Result<()> {
-    let gate_key = statsig_key(config, AGENT_RETRIES_GATE);
+    let retries_key = statsig_key(config, AGENT_RETRIES_GATE);
+    let websocket_key = statsig_key(config, AGENT_WEBSOCKET_GATE);
     let root = config
         .as_object_mut()
         .ok_or_else(|| Error::Protocol("Statsig bootstrap config must be an object".into()))?;
@@ -93,7 +96,11 @@ fn enable_agent_retries(config: &mut Value) -> Result<()> {
         .or_insert_with(|| Value::Object(Map::new()))
         .as_object_mut()
         .ok_or_else(|| Error::Protocol("Statsig feature_gates must be an object".into()))?;
-    gates.insert(gate_key.clone(), enabled_gate(&gate_key));
+    gates.insert(retries_key.clone(), gate(&retries_key, true, LOCAL_RULE));
+    gates.insert(
+        websocket_key.clone(),
+        gate(&websocket_key, false, LOCAL_DISABLED_RULE),
+    );
     Ok(())
 }
 
@@ -114,14 +121,14 @@ fn djb2(value: &str) -> String {
         .to_string()
 }
 
-fn enabled_gate(name: &str) -> Value {
+fn gate(name: &str, value: bool, rule: &str) -> Value {
     json!({
         "name": name,
-        "value": true,
-        "rule_id": LOCAL_RULE,
-        "ruleID": LOCAL_RULE,
-        "group_name": LOCAL_RULE,
-        "groupName": LOCAL_RULE,
+        "value": value,
+        "rule_id": rule,
+        "ruleID": rule,
+        "group_name": rule,
+        "groupName": rule,
         "secondary_exposures": [],
         "secondaryExposures": [],
         "undelegated_secondary_exposures": [],
@@ -131,4 +138,25 @@ fn enabled_gate(name: &str) -> Value {
         "id_type": "userID",
         "idType": "userID"
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bootstrap_patches_retries_on_and_websocket_off() {
+        let mut config = json!({
+            "hash_used": "none",
+            "feature_gates": {
+                "nal_websocket_client": { "name": "nal_websocket_client", "value": true }
+            }
+        });
+        enable_agent_retries(&mut config).expect("patch gates");
+        assert_eq!(config["feature_gates"]["nal_agent_retries"]["value"], true);
+        assert_eq!(
+            config["feature_gates"]["nal_websocket_client"]["value"],
+            false
+        );
+    }
 }
