@@ -233,7 +233,46 @@ async fn bidi_handler(
 ) -> Result<Response<Body>> {
     let (parts, body) = buffered(request).await?;
     let request: ai::BidiAppendRequest = connect::decode_unary(&body)?;
-    let decoded = bidi::decode(&request)?;
+    let request_id = request
+        .request_id
+        .as_ref()
+        .map(|id| id.request_id.clone())
+        .filter(|id| !id.is_empty())
+        .ok_or_else(|| crate::Error::Protocol("BidiAppend request_id is required".into()))?;
+    if registry.upstream(&request_id).await {
+        let trace = registry.trace(&request_id);
+        if trace.enabled() {
+            trace.resume();
+        }
+        return proxy::forward(
+            Extension(proxy),
+            Request::from_parts(parts, Body::from(body)),
+        )
+        .await;
+    }
+    let decoded = match bidi::decode(&request) {
+        Ok(decoded) => decoded,
+        Err(error) => {
+            if registry.local(&request_id).await.is_some()
+                || (request.data.is_empty() && request.data_binary.is_empty())
+            {
+                return Err(error);
+            }
+            tracing::debug!(
+                request_id,
+                append_seqno = request.append_seqno,
+                data_binary_len = request.data_binary.len(),
+                %error,
+                "forwarding non-AgentClientMessage BidiAppend to Cursor upstream"
+            );
+            registry.mark_upstream(&request_id).await;
+            return proxy::forward(
+                Extension(proxy),
+                Request::from_parts(parts, Body::from(body)),
+            )
+            .await;
+        }
+    };
     let first_model = decoded.model_id();
     let trace = registry.trace(&decoded.request_id);
     let metadata = trace.enabled().then(|| decoded.trace_metadata());
@@ -267,14 +306,13 @@ async fn bidi_handler(
         }
     } else if registry.local(&decoded.request_id).await.is_some() {
         true
-    } else if registry.upstream(&decoded.request_id).await {
-        false
     } else {
-        trace.resume();
-        record(false, "missing_transport", None);
-        return Err(crate::Error::Protocol(
-            "first BidiAppend message must select a model".into(),
-        ));
+        tracing::debug!(
+            request_id = decoded.request_id,
+            append_seqno = decoded.seqno,
+            "forwarding BidiAppend without model selection to Cursor upstream"
+        );
+        false
     };
     if first_model.is_some() {
         trace.begin(
@@ -290,9 +328,7 @@ async fn bidi_handler(
         trace.resume();
     }
     if !local {
-        if first_model.is_some() {
-            registry.mark_upstream(&decoded.request_id).await;
-        }
+        registry.mark_upstream(&decoded.request_id).await;
         record(true, "upstream", None);
         return proxy::forward(
             Extension(proxy),
