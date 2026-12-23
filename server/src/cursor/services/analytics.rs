@@ -14,10 +14,7 @@ use crate::{api::cursor::proxy, Error, Result};
 
 pub const BOOTSTRAP_STATSIG_PATH: &str = "/aiserver.v1.AnalyticsService/BootstrapStatsig";
 const AGENT_RETRIES_GATE: &str = "nal_agent_retries";
-const AGENT_WEBSOCKET_GATE: &str = "nal_websocket_client";
-const AGENT_HOST_LOCAL_LOOP_GATE: &str = "agent_host_local_loop";
 const LOCAL_RULE: &str = "local_enabled";
-const LOCAL_DISABLED_RULE: &str = "local_disabled";
 
 #[derive(Clone, PartialEq, Message)]
 struct BootstrapStatsigResponse {
@@ -56,14 +53,6 @@ fn patch_upstream(response: proxy::BufferedResponse) -> Result<Response<Body>> {
     let mut message = BootstrapStatsigResponse::decode(payload)?;
     let mut config = serde_json::from_str::<Value>(&message.config)?;
     enable_agent_retries(&mut config)?;
-    let hash_used = config
-        .get("hash_used")
-        .and_then(Value::as_str)
-        .unwrap_or("none");
-    tracing::info!(
-        hash_used,
-        "patched Cursor BootstrapStatsig gates (retries=on, websocket=off, local_loop=off)"
-    );
     message.config = serde_json::to_string(&config)?;
     Ok(response.with_body(connect::unary_bytes(&message.encode_to_vec(), &[], framed)))
 }
@@ -95,9 +84,7 @@ fn local_response() -> Result<Response<Body>> {
 }
 
 fn enable_agent_retries(config: &mut Value) -> Result<()> {
-    let retries_key = statsig_key(config, AGENT_RETRIES_GATE);
-    let websocket_key = statsig_key(config, AGENT_WEBSOCKET_GATE);
-    let local_loop_key = statsig_key(config, AGENT_HOST_LOCAL_LOOP_GATE);
+    let gate_key = statsig_key(config, AGENT_RETRIES_GATE);
     let root = config
         .as_object_mut()
         .ok_or_else(|| Error::Protocol("Statsig bootstrap config must be an object".into()))?;
@@ -106,15 +93,7 @@ fn enable_agent_retries(config: &mut Value) -> Result<()> {
         .or_insert_with(|| Value::Object(Map::new()))
         .as_object_mut()
         .ok_or_else(|| Error::Protocol("Statsig feature_gates must be an object".into()))?;
-    gates.insert(retries_key.clone(), gate(&retries_key, true, LOCAL_RULE));
-    gates.insert(
-        websocket_key.clone(),
-        gate(&websocket_key, false, LOCAL_DISABLED_RULE),
-    );
-    gates.insert(
-        local_loop_key.clone(),
-        gate(&local_loop_key, false, LOCAL_DISABLED_RULE),
-    );
+    gates.insert(gate_key.clone(), enabled_gate(&gate_key));
     Ok(())
 }
 
@@ -135,14 +114,14 @@ fn djb2(value: &str) -> String {
         .to_string()
 }
 
-fn gate(name: &str, value: bool, rule: &str) -> Value {
+fn enabled_gate(name: &str) -> Value {
     json!({
         "name": name,
-        "value": value,
-        "rule_id": rule,
-        "ruleID": rule,
-        "group_name": rule,
-        "groupName": rule,
+        "value": true,
+        "rule_id": LOCAL_RULE,
+        "ruleID": LOCAL_RULE,
+        "group_name": LOCAL_RULE,
+        "groupName": LOCAL_RULE,
         "secondary_exposures": [],
         "secondaryExposures": [],
         "undelegated_secondary_exposures": [],
@@ -152,30 +131,4 @@ fn gate(name: &str, value: bool, rule: &str) -> Value {
         "id_type": "userID",
         "idType": "userID"
     })
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn bootstrap_patches_retries_on_and_websocket_off() {
-        let mut config = json!({
-            "hash_used": "none",
-            "feature_gates": {
-                "nal_websocket_client": { "name": "nal_websocket_client", "value": true },
-                "agent_host_local_loop": { "name": "agent_host_local_loop", "value": true }
-            }
-        });
-        enable_agent_retries(&mut config).expect("patch gates");
-        assert_eq!(config["feature_gates"]["nal_agent_retries"]["value"], true);
-        assert_eq!(
-            config["feature_gates"]["nal_websocket_client"]["value"],
-            false
-        );
-        assert_eq!(
-            config["feature_gates"]["agent_host_local_loop"]["value"],
-            false
-        );
-    }
 }

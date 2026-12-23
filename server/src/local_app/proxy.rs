@@ -106,9 +106,7 @@ impl HttpHandler for CursorRelay {
         mut request: Request<Body>,
     ) -> RequestOrResponse {
         let original = request.uri().clone();
-        let host = original.host().unwrap_or_default();
-        let path = original.path();
-        if is_cursor_host(host) && is_local_path(path) {
+        if is_cursor_host(original.host().unwrap_or_default()) && is_local_path(original.path()) {
             if let Ok(value) = original.to_string().parse() {
                 request.headers_mut().insert(UPSTREAM_URL_HEADER, value);
             }
@@ -119,16 +117,6 @@ impl HttpHandler for CursorRelay {
             if let Ok(uri) = format!("http://{}{}", self.backend, path).parse::<Uri>() {
                 *request.uri_mut() = uri;
             }
-        } else if is_cursor_host(host)
-            && *request.method() != hudsucker::hyper::Method::CONNECT
-            && !path.starts_with("/tev1/")
-        {
-            tracing::debug!(
-                method = %request.method(),
-                host,
-                path,
-                "passthrough Cursor request"
-            );
         }
         request.into()
     }
@@ -162,8 +150,6 @@ fn is_local_path(path: &str) -> bool {
     matches!(
         path,
         "/agent.v1.AgentService/RunSSE"
-            | "/agent/v1/run"
-            | "/ws-reachability-probe"
             | "/aiserver.v1.BidiService/BidiAppend"
             | "/aiserver.v1.AiService/AvailableDocs"
             | "/aiserver.v1.DashboardService/GetEffectiveUserPlugins"
@@ -215,8 +201,6 @@ mod tests {
             "/aiserver.v1.DashboardService/GetUserPrivacyMode",
             "/aiserver.v1.AuthService/GetUserMeta",
             "/agent.v1.AgentService/UpdateConversationMetadata",
-            "/agent/v1/run",
-            "/ws-reachability-probe",
             "/auth/full_stripe_profile",
             "/auth/stripe_profile",
         ] {

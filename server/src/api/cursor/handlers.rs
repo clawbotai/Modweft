@@ -47,11 +47,6 @@ fn router_with_proxy(
     Router::new()
         .route("/__call-details__/healthz", get(health))
         .route("/agent.v1.AgentService/RunSSE", post(run_sse_handler))
-        .route("/agent/v1/run", axum::routing::get(reject_websocket))
-        .route(
-            "/ws-reachability-probe",
-            axum::routing::get(reject_websocket),
-        )
         .route("/aiserver.v1.BidiService/BidiAppend", post(bidi_handler))
         .route(
             "/aiserver.v1.AiService/AvailableDocs",
@@ -175,17 +170,6 @@ async fn health() -> axum::Json<serde_json::Value> {
     axum::Json(serde_json::json!({"pid": std::process::id()}))
 }
 
-/// Rejects Cursor 3.35+'s WebSocket transport (`/agent/v1/run` and
-/// `/ws-reachability-probe`) locally so Cursor falls back to HTTP
-/// `RunSSE` + `BidiAppend`, which Modweft already handles end-to-end.
-async fn reject_websocket(request: Request<Body>) -> StatusCode {
-    tracing::info!(
-        path = request.uri().path(),
-        "rejected Cursor WebSocket endpoint locally to force RunSSE fallback"
-    );
-    StatusCode::SERVICE_UNAVAILABLE
-}
-
 /// `NetworkService/IsConnected` probe. Cursor's always-local extension checks
 /// connectivity roughly 10s after any slow request starts; a 404/error here is
 /// treated as "network disconnected" and aborts in-flight work (e.g. commit
@@ -249,46 +233,7 @@ async fn bidi_handler(
 ) -> Result<Response<Body>> {
     let (parts, body) = buffered(request).await?;
     let request: ai::BidiAppendRequest = connect::decode_unary(&body)?;
-    let request_id = request
-        .request_id
-        .as_ref()
-        .map(|id| id.request_id.clone())
-        .filter(|id| !id.is_empty())
-        .ok_or_else(|| crate::Error::Protocol("BidiAppend request_id is required".into()))?;
-    if registry.upstream(&request_id).await {
-        let trace = registry.trace(&request_id);
-        if trace.enabled() {
-            trace.resume();
-        }
-        return proxy::forward(
-            Extension(proxy),
-            Request::from_parts(parts, Body::from(body)),
-        )
-        .await;
-    }
-    let decoded = match bidi::decode(&request) {
-        Ok(decoded) => decoded,
-        Err(error) => {
-            if registry.local(&request_id).await.is_some()
-                || (request.data.is_empty() && request.data_binary.is_empty())
-            {
-                return Err(error);
-            }
-            tracing::debug!(
-                request_id,
-                append_seqno = request.append_seqno,
-                data_binary_len = request.data_binary.len(),
-                %error,
-                "forwarding non-AgentClientMessage BidiAppend to Cursor upstream"
-            );
-            registry.mark_upstream(&request_id).await;
-            return proxy::forward(
-                Extension(proxy),
-                Request::from_parts(parts, Body::from(body)),
-            )
-            .await;
-        }
-    };
+    let decoded = bidi::decode(&request)?;
     let first_model = decoded.model_id();
     let trace = registry.trace(&decoded.request_id);
     let metadata = trace.enabled().then(|| decoded.trace_metadata());
@@ -322,13 +267,14 @@ async fn bidi_handler(
         }
     } else if registry.local(&decoded.request_id).await.is_some() {
         true
-    } else {
-        tracing::debug!(
-            request_id = decoded.request_id,
-            append_seqno = decoded.seqno,
-            "forwarding BidiAppend without model selection to Cursor upstream"
-        );
+    } else if registry.upstream(&decoded.request_id).await {
         false
+    } else {
+        trace.resume();
+        record(false, "missing_transport", None);
+        return Err(crate::Error::Protocol(
+            "first BidiAppend message must select a model".into(),
+        ));
     };
     if first_model.is_some() {
         trace.begin(
@@ -344,7 +290,9 @@ async fn bidi_handler(
         trace.resume();
     }
     if !local {
-        registry.mark_upstream(&decoded.request_id).await;
+        if first_model.is_some() {
+            registry.mark_upstream(&decoded.request_id).await;
+        }
         record(true, "upstream", None);
         return proxy::forward(
             Extension(proxy),
