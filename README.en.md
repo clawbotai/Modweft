@@ -71,9 +71,14 @@ make package-vsix
 
 ## Usage & Safety Notes
 
-- **Direct download**: [cursor-byok-1.1.2-darwin-arm64.vsix (macOS Apple Silicon)](https://github.com/clawbotai/Modweft/releases/download/v1.1.2/cursor-byok-1.1.2-darwin-arm64.vsix) · [All Releases](https://github.com/clawbotai/Modweft/releases)
-  - SHA-256: `056d15896540d9248eed1b6ee058407e42307e1cd4fe36d179400f4e3caa5342`
-  - For other OS/CPU targets (macOS Intel, Windows, Linux), build locally using `make package-vsix`.
+Download the package for your platform from [GitHub Releases](https://github.com/clawbotai/Modweft/releases/tag/v1.1.2) (includes `SHA256SUMS.txt`):
+
+| Platform | Package |
+| :--- | :--- |
+| Windows x64 | [`cursor-byok-1.1.2-win32-x64.vsix`](https://github.com/clawbotai/Modweft/releases/download/v1.1.2/cursor-byok-1.1.2-win32-x64.vsix) |
+| macOS Apple Silicon (ARM64) | [`cursor-byok-1.1.2-darwin-arm64.vsix`](https://github.com/clawbotai/Modweft/releases/download/v1.1.2/cursor-byok-1.1.2-darwin-arm64.vsix) |
+| macOS Intel (x64) | [`cursor-byok-1.1.2-darwin-x64.vsix`](https://github.com/clawbotai/Modweft/releases/download/v1.1.2/cursor-byok-1.1.2-darwin-x64.vsix) |
+| Linux x64 | [`cursor-byok-1.1.2-linux-x64.vsix`](https://github.com/clawbotai/Modweft/releases/download/v1.1.2/cursor-byok-1.1.2-linux-x64.vsix) |
 
 1. Install the matching `.vsix` via **Install from VSIX...** in Cursor or VS Code.
 2. Open **Modweft** from the activity bar, initialize the CA certificate, review the pre-filled command in your terminal, and press Enter to trust it.

@@ -236,6 +236,35 @@ bindTabs("[data-wb-mode]", "data-wb-mode", (mode) => {
 bindTabs("[data-matrix-tab]", "data-matrix-tab", renderMatrix);
 bindTabs("[data-arch-tab]", "data-arch-tab", renderArch);
 
+/* Detect visitor OS/arch for direct download CTA */
+const initPlatformDownload = () => {
+  const base = "https://github.com/clawbotai/Modweft/releases/download/v1.1.2";
+  const ua = navigator.userAgent || "";
+  const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+
+  let label = "下载 v1.1.2 安装包";
+  let file = "cursor-byok-1.1.2-darwin-arm64.vsix";
+
+  if (/Win/i.test(plat) || /Windows/i.test(ua)) {
+    label = "下载 Windows (x64) 安装包";
+    file = "cursor-byok-1.1.2-win32-x64.vsix";
+  } else if (/Linux/i.test(plat) || /Linux/i.test(ua)) {
+    label = "下载 Linux (x64) 安装包";
+    file = "cursor-byok-1.1.2-linux-x64.vsix";
+  } else if (/Mac/i.test(plat) || /Macintosh/i.test(ua)) {
+    label = "下载 macOS (ARM64) 安装包";
+    file = "cursor-byok-1.1.2-darwin-arm64.vsix";
+  }
+
+  const heroBtn = document.getElementById("hero-dl-btn");
+  if (heroBtn) {
+    heroBtn.textContent = label;
+    heroBtn.href = `${base}/${file}`;
+  }
+};
+
+initPlatformDownload();
+
 /* Scrolled header */
 const header = document.getElementById("site-header");
 const syncHeader = () => header.classList.toggle("scrolled", window.scrollY > 12);

@@ -52,13 +52,17 @@
               <p class="hero-lead">
                 原生 Rust 本地代理与编辑器控制台，多窗口共享租约，直连 7 大兼容预设与 5 大内置授权通道。
               </p>
-              <a
-                class="btn-solid"
-                href="https://github.com/clawbotai/Modweft/releases/download/v1.1.2/cursor-byok-1.1.2-darwin-arm64.vsix"
-                download
-              >
-                下载 macOS (ARM64) 安装包
-              </a>
+              <div class="hero-dl">
+                <a
+                  class="btn-solid"
+                  id="hero-dl-btn"
+                  href="https://github.com/clawbotai/Modweft/releases/download/v1.1.2/cursor-byok-1.1.2-darwin-arm64.vsix"
+                  download
+                >
+                  下载 v1.1.2 安装包
+                </a>
+                <a class="hero-dl-alt" href="#install">查看全部平台（macOS / Windows / Linux）</a>
+              </div>
             </div>
           </div>
 
@@ -233,12 +237,14 @@
               <span class="step-num">1</span>
               <h3>下载并安装 VSIX</h3>
               <p>
-                直接下载
-                <a class="inline-link-dark" href="https://github.com/clawbotai/Modweft/releases/download/v1.1.2/cursor-byok-1.1.2-darwin-arm64.vsix" download><code>v1.1.2 (macOS ARM64)</code></a>
-                或在
-                <a class="inline-link-dark" href="https://github.com/clawbotai/Modweft/releases" target="_blank" rel="noopener noreferrer">Releases</a>
-                获取对应包，于扩展面板选择「Install from VSIX...」。
+                按系统选择对应安装包，在 Cursor 或 VS Code 扩展面板点击「…」→「Install from VSIX...」：
               </p>
+              <div class="dl-links">
+                <a class="inline-link-dark" href="https://github.com/clawbotai/Modweft/releases/download/v1.1.2/cursor-byok-1.1.2-win32-x64.vsix" download>Windows x64</a>
+                <a class="inline-link-dark" href="https://github.com/clawbotai/Modweft/releases/download/v1.1.2/cursor-byok-1.1.2-darwin-arm64.vsix" download>macOS ARM64</a>
+                <a class="inline-link-dark" href="https://github.com/clawbotai/Modweft/releases/download/v1.1.2/cursor-byok-1.1.2-darwin-x64.vsix" download>macOS Intel</a>
+                <a class="inline-link-dark" href="https://github.com/clawbotai/Modweft/releases/download/v1.1.2/cursor-byok-1.1.2-linux-x64.vsix" download>Linux x64</a>
+              </div>
             </article>
             <article class="step-col reveal-step">
               <span class="step-num">2</span>
@@ -276,10 +282,12 @@ make package-vsix</code></pre>
               <p>MIT 协议开源。接管会改写 Cursor 用户代理配置（在 VS Code 中管理目标同样为 Cursor），建议启用前备份已有设置。</p>
               <a
                 class="btn-accent"
-                href="https://github.com/clawbotai/Modweft/releases/download/v1.1.2/cursor-byok-1.1.2-darwin-arm64.vsix"
-                download
+                id="closing-dl-btn"
+                href="https://github.com/clawbotai/Modweft/releases/tag/v1.1.2"
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                下载 v1.1.2 安装包
+                前往 Release 下载 v1.1.2
               </a>
             </div>
             <ul class="safety-rows reveal-row">
