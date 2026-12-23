@@ -23,11 +23,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-latest
             asset_suffix: darwin-arm64
             target: ""
             server_bin: cursor-server
-          - os: macos-14
+          - os: macos-latest
             asset_suffix: darwin-x64
             target: x86_64-apple-darwin
             server_bin: cursor-server
