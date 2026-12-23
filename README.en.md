@@ -76,6 +76,10 @@ make package-vsix
 3. Add a preset API key or authorize a built-in plugin, test connectivity, enable takeover, and reload the window (fully restart Cursor on first takeover).
 4. Data and leases are stored under `~/.cursor-byok-v3/`. Back up existing Cursor proxy settings before enabling takeover. Disabling takeover clears proxy settings while keeping the trusted CA installed.
 
+## Acknowledgements
+
+Thanks to the open-source project [leookun/cursor-byok](https://github.com/leookun/cursor-byok) for its foundation and inspiration.
+
 ## License
 
 [MIT License](LICENSE)

@@ -110,6 +110,10 @@ make package-vsix
 - 请避免同时运行旧桌面程序。
 - 系统设置提供更换端口、重启本地服务与查看日志入口（重启会中断所有窗口的进行中请求）。
 
+## 致谢
+
+感谢开源项目 [leookun/cursor-byok](https://github.com/leookun/cursor-byok) 为本项目提供的基础与启发。
+
 ## 许可
 
 本项目基于 [MIT License](LICENSE) 开源。
