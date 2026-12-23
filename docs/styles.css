@@ -840,6 +840,17 @@ img {
   text-underline-offset: 3px;
 }
 
+.inline-link-dark {
+  color: var(--accent-light-bg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+
+.inline-link-dark code {
+  color: inherit;
+}
+
 /* Footer */
 .site-footer {
   background-color: var(--ink);

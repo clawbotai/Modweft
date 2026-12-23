@@ -76,6 +76,10 @@ docs/               GitHub Pages 项目落地页（静态站点）
 
 ## 快速安装与使用
 
+- **直接下载**：[cursor-byok-1.1.2-darwin-arm64.vsix（macOS Apple Silicon）](https://github.com/clawbotai/Modweft/releases/download/v1.1.2/cursor-byok-1.1.2-darwin-arm64.vsix) · [所有版本 Releases](https://github.com/clawbotai/Modweft/releases)
+  - SHA-256：`056d15896540d9248eed1b6ee058407e42307e1cd4fe36d179400f4e3caa5342`
+  - 其他操作系统与 CPU 架构（macOS Intel / Windows / Linux）请参考下方「开发与打包」本地构建。
+
 1. 在 Cursor 或 VS Code 的扩展面板中点击「…」→「Install from VSIX...」，选择与当前操作系统和 CPU 架构匹配的 `.vsix` 包。
 2. 从活动栏打开 **Modweft** → **模型配置**。初始化 CA，核对预填命令后在终端手动按回车，完成系统信任并刷新状态。
 3. 选择兼容预设填入 API Key，或在插件配置中完成授权。授权、下载运行时和模型测速可能需要联网。
